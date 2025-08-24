@@ -1,0 +1,82 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace VacunacionCOVID
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+            // --- 1) Conjunto total de ciudadanos (500 ficticios) ---
+            var ciudadanos = new HashSet<string>();
+            for (int i = 1; i <= 500; i++)
+            {
+                ciudadanos.Add($"Ciudadano {i}");
+            }
+
+            // --- 2) Vacunados con Pfizer (75 ciudadanos: múltiplos de 6) ---
+            var vacunadosPfizer = new HashSet<string>();
+            for (int i = 6; i <= 500; i += 6)
+            {
+                vacunadosPfizer.Add($"Ciudadano {i}");
+            }
+
+            // --- 3) Vacunados con AstraZeneca (75 ciudadanos: múltiplos de 7 + 4 extras) ---
+            var vacunadosAstraZeneca = new HashSet<string>();
+            for (int i = 7; i <= 500; i += 7)
+            {
+                vacunadosAstraZeneca.Add($"Ciudadano {i}");
+            }
+
+            // Si no alcanzamos 75, añadimos algunos extras (ej: múltiplos de 5)
+            int extras = 5;
+            for (int i = 5; vacunadosAstraZeneca.Count < 75; i += extras)
+            {
+                vacunadosAstraZeneca.Add($"Ciudadano {i}");
+            }
+
+            // --- 4) Operaciones de teoría de conjuntos ---
+            var noVacunados = ciudadanos.Except(vacunadosPfizer.Union(vacunadosAstraZeneca));
+            var ambasDosis = vacunadosPfizer.Intersect(vacunadosAstraZeneca);
+            var soloPfizer = vacunadosPfizer.Except(vacunadosAstraZeneca);
+            var soloAstraZeneca = vacunadosAstraZeneca.Except(vacunadosPfizer);
+
+            // --- 5) Mostrar resultados ---
+            ImprimirResumen(ciudadanos.Count, vacunadosPfizer.Count, vacunadosAstraZeneca.Count,
+                            noVacunados.Count(), ambasDosis.Count(), soloPfizer.Count(), soloAstraZeneca.Count());
+
+            Imprimir("Ciudadanos que NO se han vacunado", noVacunados);
+            Imprimir("Ciudadanos con AMBAS dosis", ambasDosis);
+            Imprimir("Ciudadanos con SOLO Pfizer", soloPfizer);
+            Imprimir("Ciudadanos con SOLO AstraZeneca", soloAstraZeneca);
+        }
+
+        static void ImprimirResumen(
+            int total, int nPfizer, int nAstra, int nNoVac, int nAmbas, int nSoloPf, int nSoloAz)
+        {
+            Console.WriteLine("===================================================");
+            Console.WriteLine("   RESUMEN CAMPAÑA DE VACUNACIÓN (DATOS FICTICIOS) ");
+            Console.WriteLine("===================================================");
+            Console.WriteLine($"Total ciudadanos:                 {total}");
+            Console.WriteLine($"Vacunados con Pfizer:             {nPfizer}");
+            Console.WriteLine($"Vacunados con AstraZeneca:        {nAstra}");
+            Console.WriteLine($"Con ambas dosis (Pfizer y Astra): {nAmbas}");
+            Console.WriteLine($"Solo Pfizer:                      {nSoloPf}");
+            Console.WriteLine($"Solo AstraZeneca:                 {nSoloAz}");
+            Console.WriteLine($"No vacunados:                     {nNoVac}");
+            Console.WriteLine("===================================================\n");
+        }
+
+        static void Imprimir(string titulo, IEnumerable<string> lista)
+        {
+            Console.WriteLine($"\n--- {titulo} ---");
+            foreach (var c in lista.OrderBy(x => x))
+            {
+                Console.WriteLine(c);
+            }
+        }
+    }
+}
